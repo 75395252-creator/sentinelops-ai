@@ -2,16 +2,12 @@ name: CT & CD - Continuous Training and Production Deploy
 
 on:
   repository_dispatch:
-    types: [data-drift-detected]
+    types: [ data-drift-detected ]
   workflow_dispatch:
 
 jobs:
   retrain-and-deploy:
     runs-on: ubuntu-latest
-    env:
-      WANDB_API_KEY: ${{ secrets.WANDB_API_KEY }}
-      WANDB_PROJECT: sentinelops-ai
-      DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
     steps:
       - name: Checkout repository
@@ -27,9 +23,19 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run Continuous Training (Optuna + W&B Champion/Challenger)
+      - name: Run Optuna Retraining & Promote Challenger to HF Hub
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_MODEL_REPO: ${{ secrets.HF_MODEL_REPO }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: python -m src.pipelines.train
 
-      - name: Trigger Production Hot-Reload / Redeploy
-        if: ${{ secrets.RENDER_DEPLOY_HOOK_URL != '' }}
-        run: curl -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+      - name: Trigger Render Production Redeploy
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -n "$RENDER_DEPLOY_HOOK_URL" ]; then
+            curl -X POST "$RENDER_DEPLOY_HOOK_URL"
+          else
+            echo "RENDER_DEPLOY_HOOK_URL not configured yet; skipping Render webhook."
+          fi
