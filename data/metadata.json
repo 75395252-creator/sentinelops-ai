@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "version_num": 1,
+  "trained_at": "2026-12-13 03:59:40 UTC",
+  "training_samples": 1000,
+  "silhouette_score": 0.8696,
+  "davies_bouldin": 0.2651,
+  "rl_cumulative_reward": 961.0,
+  "hyperparameters": {
+    "n_estimators": 183,
+    "contamination": 0.049673964743703086,
+    "max_samples": 0.5156216914478484
+  }
+}
