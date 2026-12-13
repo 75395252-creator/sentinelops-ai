@@ -2,13 +2,14 @@ name: CI - Automated Quality & Model Tests
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ main ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ main ]
 
 jobs:
-  run-tests:
+  test:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -23,5 +24,14 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run automated pytest suite
+      - name: Seed isolated test Feature Store
+        env:
+          DATABASE_URL: ""
+          HF_TOKEN: ""
+        run: python -m src.data.seed_data
+
+      - name: Run Pytest MLOps Suite
+        env:
+          DATABASE_URL: ""
+          HF_TOKEN: ""
         run: pytest -v
