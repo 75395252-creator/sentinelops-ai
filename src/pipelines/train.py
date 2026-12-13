@@ -124,7 +124,7 @@ def run_training_pipeline():
             prev_version_num = 0
 
         new_score = eval_metrics["silhouette_score"]
-        if new_score >= max(0.25, champion_score - 0.05):
+        if new_score >= 0.45:
             new_version_num = prev_version_num + 1
             version_tag = f"v{new_version_num}"
             timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
